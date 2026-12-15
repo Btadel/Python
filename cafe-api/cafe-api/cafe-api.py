@@ -183,10 +183,10 @@ def ajouter_commande(matricule, items, montant_total):
         id_commande = sum(1 for _ in csv.reader(csvfile)) + 1
 
     with open('commandes.csv', mode='a', newline='', encoding='utf-8') as csvfile:
-        csv = csv.writer(csvfile, delimiter='|')
+        writer = csv.writer(csvfile, delimiter='|')
         date = datetime.datetime.now().strftime("%Y-%m-%d")
 
-        csv.writerow([id_commande, matricule, ", ".join(items), date, montant_total])
+        writer.writerow([id_commande, matricule, ", ".join(items), date, montant_total])
 
 
 
@@ -201,7 +201,7 @@ def disponibilité(nom_produit,menu, disponible):
                         break
 
     
-    with open("chemin/vers/le/fichier.json", "w") as f:
+    with open("menu.json", "w", encoding="utf-8") as f:
         json.dump(menu, f, indent=4)
 
 #cette  fonction permet d'ouvrir le fishier en utf-8
@@ -265,6 +265,21 @@ def detect_id_valeur(request):
         return False
 
 #cette fonction prend en charge les requete en mettant tout les autre fonctions , certaines options sont slm si le role est admin 
+#cherche le prix d'un item a partir de son id, peu importe la profondeur dans le menu
+def trouver_prix(data, id_item):
+    if isinstance(data, dict):
+        for cle, valeur in data.items():
+            if cle == "items":
+                for item in valeur:
+                    if item['id'] == id_item:
+                        return item['prix']
+            else:
+                prix = trouver_prix(valeur, id_item)
+                if prix:
+                    return prix
+    return 0
+
+
 def request_(request, menu,matricule,role):
     request = request.lower().strip()
 
@@ -284,23 +299,7 @@ def request_(request, menu,matricule,role):
         for item_str in items:
             id_item, quantite = item_str.split('x')
             id_item, quantite = int(id_item), int(quantite)
-            prix_item = 0
-            for categorie in menu.values():
-                for sous_categorie, sous_categorie2 in categorie.items():
-                    if isinstance(sous_categorie2, dict) and "items" in sous_categorie2:
-                        for item in sous_categorie2["items"]:
-                            if item['id'] == id_item:
-                                prix_item = item['prix']
-                                break
-                    elif isinstance(sous_categorie2, list):
-                        for item in sous_categorie2:
-                            if item['id'] == id_item:
-                                prix_item = item['prix']
-                                break
-                    if prix_item > 0:
-                        break
-                if prix_item > 0:
-                    break
+            prix_item = trouver_prix(menu, id_item)
             montant_total += prix_item * quantite
 
         ajouter_commande(matricule, items, montant_total)
@@ -308,35 +307,32 @@ def request_(request, menu,matricule,role):
         return True
 
     categorie = detect_categorie(request)
-    
-    if categorie== 'boisson' or 'sandwich' or 'fruit' or 'muffin' :
-        afficher_categorie(menu,categorie)
-    #if categorie== 'boisson_chaude' or 'boisson_froide' or 'regulier' or 'wrap' or 'pain' or 'chausson' or 'croissant':
-       # afficher_sous_categorie(menu,categorie)
-   
-    if categorie== 'cafe' or 'the' or 'chocolat':
-        sous_sous_categorie(menu,categorie)
-    
+
+    if categorie in ('boisson', 'sandwich', 'fruit', 'viennoiserie', 'muffin'):
+        afficher_categorie(menu, categorie)
+        return True
+
+    if categorie in ('cafe', 'the', 'chocolat'):
+        sous_sous_categorie(menu, categorie)
+        return True
+
     if detect_id(request):
-        afficher_id(menu,detect_id(request))
+        afficher_id(menu, detect_id(request))
+        return True
+
     # Requetes pour le staff
-    if role == "admin":
-        if request.startswith('GET') and request.endswith("commandes"):
+    if role in ("staff", "admin"):
+        if request.startswith('get') and request.endswith("commandes"):
             afficher_commande()
             return True
-        if request.startswith('GET') and request.find("commandes/"):
-            print('oui')
+        if request.startswith('get') and "commandes/" in request:
             id = ''.join([char for char in request if char.isdigit()])
             afficher_commande(id)
             return True
-        if request.startswith('PUT'):
-           identifiant,valeur = detect_id_valeur(request)
-           #modifier_disponible_par_id(identifiant,valeur)
-           print('cette partie du code ne marche pas')
-           return True
-            
-            
-
+        if request.startswith('put'):
+            identifiant, valeur = detect_id_valeur(request)
+            print('cette partie du code ne marche pas')
+            return True
 
     return False
 
@@ -373,7 +369,7 @@ def main():
     print("Déconnexion réussie.")
 
 
-#def test():
+def test():
     # Test 1: Afficher la catégorie "Boissons"
     afficher_categorie(menu, "boissons")
 
@@ -429,4 +425,5 @@ def main():
     print(f"Test 5: L'ID trouvé est {result5} (attendu: 45)")
 
 
-
+if __name__ == "__main__":
+    main()
