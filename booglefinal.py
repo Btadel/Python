@@ -52,6 +52,8 @@ A, L, C, H, E, M,
 E, D, U, F, H, K"""
 #generer cette grille de lettres selon la taille selectionnée plus haut
 def generer_grille(taille):
+    if taille not in (4, 5):
+        return False
     tableau_4x4=[]
     de1=de.replace("\n"," ")
 
@@ -113,22 +115,22 @@ list_p=[]
 def joueur():
     #fonction qui demande les valides noms des joueurs et en fait une liste de joueurs
      joueur1= input("Entrez le nom du joueur 1: ")
-     while joueur1.strip=='':
+     while joueur1.strip()=='':
         joueur1= input("Entrez le nom du joueur valide: ")
      list_p.append(joueur1)
 
      joueur2= input("Entrez le nom du joueur 2: ")
-     while joueur2.strip =="":
+     while joueur2.strip()=="":
             joueur2= input("Entrez un nim: ")
      list_p.append(joueur2)
 
 
 def demander_taille():
     #demander la taille de la grille que les joueurs souhaitent jouer
-    taille=int(input("Quelle est la taille de grille dont vous desirez jouer? Veuillez indiquer 4 pour un grille 4x4 et 5 pour une grille 5x5"))
-    while taille !=4 and taille !=5:
-        taille=input("Veuillez indiquer 4pour une grille 4x4 et de 5 pour une grille 5x5")
-    return taille
+    taille=input("Quelle est la taille de grille dont vous desirez jouer? Veuillez indiquer 4 pour un grille 4x4 et 5 pour une grille 5x5: ")
+    while taille.strip() not in ("4", "5"):
+        taille=input("Veuillez indiquer 4 pour une grille 4x4 et 5 pour une grille 5x5: ")
+    return int(taille)
 
 def motjoueur ():
     #fontion qui demande les mots trouves
@@ -190,35 +192,17 @@ def elinimer_mot(valeur):
         return valeur
 #fonction qui set les points gagné par longeurs des mots entrer
 def point(mot,taille):
-    global points
-    wl= len(mot)
-   
-    if taille ==4:
-        for wl in range(3,5):
-            points=len(mot)-2
-        if wl >=6:
-            points=len(mot)-1
-
-    if taille ==5:
-        for wl in range(3,6):
-            points=len(mot)-2
-        if wl==7: 
-            points=len(mot)-1
-
-    if taille ==6:
-        for wl in range(3,5):
-            points=len(mot)-2
-        if wl==6:
-            points=len(mot)-1
-        elif wl==7:
-            points=len(mot)
-        elif wl==8:
-            points=len(mot)+2
-        elif wl>=9:
-            points=12
-
-
-    return points
+    # Bareme officiel du Boggle : 3-4 lettres = 1, 5 = 2, 6 = 3, 7 = 5, 8 et plus = 11
+    longueur = len(mot)
+    if longueur <= 4:
+        return 1
+    if longueur == 5:
+        return 2
+    if longueur == 6:
+        return 3
+    if longueur == 7:
+        return 5
+    return 11
 
 #cette foncton permet de resumé le tour d'un joueur et d'alterner les tours
 def jeux_al(grillle,taille): 
@@ -237,7 +221,7 @@ def jeux_al(grillle,taille):
 #la fonction jeu qui regroupe toute les autre
 def jeu(list_p):
     joueur()
-    taille=int(input("entrez la taille desirer:"))
+    taille=demander_taille()
     x=int(input('Combiens de tours par joueurs voulez vous jouz?:'))
     score1=0
     score2=0
@@ -323,11 +307,11 @@ def test():
         assert generer_grille(10)== False #pour toutes autre tailles plus petites que 4 ou 5, le definition ne va rien generer.On nous demandra une autre taille valide plus haut dans la "def demander_taille():""
 
     def test_est_valide():
-        assert est_valide(grille=[['V', 'I', 'R', 'S'], ['O', 'U', 'H', 'L'], ['R', 'R', 'N', 'E'], ['U', 'O', 'M', 'O']], mot="VORM")== True # Le mot est bel est bien valide selon la grille générée de 4x4
-        assert est_valide(grille=[['O', 'A', 'H', 'N'], ['R', 'H', 'G', 'E'], ['E', 'S', 'B', 'Z'], ['L', 'U', 'B', 'A']], mot="AHSU")== True # Le mot est bel est bien valide selon la grille générée de 4x4
-        assert est_valide(grille=[['W', 'A', 'V', 'E'], ['S', 'A', 'O', 'N'], ['M', 'K', 'T', 'J'], ['S', 'H', 'I', 'E']], mot="VORM")== False # Le mot est invalide selon la grille générée de 4x4
-        assert est_valide(grille=[['I', 'D', 'B', 'O','O'], ['A', 'L', 'T', 'K','S'], ['D', 'N', 'I', 'X','M'], ['L', 'I', 'D', 'K','P'], ['A', 'U', 'M', 'G','E']], mot="ALIKE")== True # Le mot est bel est bien valide selon la grille générée de 5x5
-        assert est_valide(grille=[['I', 'D', 'B', 'O','O'], ['A', 'L', 'T', 'K','S'], ['D', 'N', 'I', 'X','M'], ['L', 'I', 'D', 'K','P'], ['A', 'U', 'M', 'G','E']], mot="IDXM")== False # Le mot est invalide selon la grille générée de 5x5
+        assert est_valide("VORM", [['V', 'I', 'R', 'S'], ['O', 'U', 'H', 'L'], ['R', 'R', 'N', 'E'], ['U', 'O', 'M', 'O']])== True # Le mot est bel est bien valide selon la grille générée de 4x4
+        assert est_valide("AHSU", [['O', 'A', 'H', 'N'], ['R', 'H', 'G', 'E'], ['E', 'S', 'B', 'Z'], ['L', 'U', 'B', 'A']])== True # Le mot est bel est bien valide selon la grille générée de 4x4
+        assert est_valide("VORM", [['W', 'A', 'V', 'E'], ['S', 'A', 'O', 'N'], ['M', 'K', 'T', 'J'], ['S', 'H', 'I', 'E']])== False # Le mot est invalide selon la grille générée de 4x4
+        assert est_valide("ALIKE", [['I', 'D', 'B', 'O','O'], ['A', 'L', 'T', 'K','S'], ['D', 'N', 'I', 'X','M'], ['L', 'I', 'D', 'K','P'], ['A', 'U', 'M', 'G','E']])== True # Le mot est bel est bien valide selon la grille générée de 5x5
+        assert est_valide("PUZE", [['I', 'D', 'B', 'O','O'], ['A', 'L', 'T', 'K','S'], ['D', 'N', 'I', 'X','M'], ['L', 'I', 'D', 'K','P'], ['A', 'U', 'M', 'G','E']])== False # Le mot est invalide selon la grille générée de 5x5
 
  
     test_generer_grille()
@@ -335,8 +319,6 @@ def test():
     
 #test()
 
-#jeu(list_p)
 
-
-
-
+if __name__ == "__main__":
+    jeu(list_p)
