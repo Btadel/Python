@@ -284,10 +284,10 @@ def request_(request, menu,matricule,role):
     request = request.lower().strip()
 
     # Requetes pour le  public
-    if request == "get/api/menu/items":
+    if request.replace(" ", "") == "get/api/menu/items":
         afficher_tout(menu)
         return True
-    elif request == "get/api/menu/menu":
+    elif request.replace(" ", "") == "get/api/menu/menu":
         afficher_tout(menu)
         return True
     elif request.startswith("post /api/commandes"):
