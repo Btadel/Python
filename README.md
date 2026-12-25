@@ -1,5 +1,7 @@
 # Projets Python
 
+[![Tests](https://github.com/Btadel/Python/actions/workflows/tests.yml/badge.svg)](https://github.com/Btadel/Python/actions/workflows/tests.yml)
+
 Trois projets en Python, réalisés dans le cadre de cours d'informatique à l'Université de Montréal. Aucune dépendance externe : seule la bibliothèque standard est utilisée.
 
 ## Boggle (`booglefinal.py`)
@@ -39,6 +41,13 @@ python cafe-api.py
 ```
 
 Comptes de démonstration (fictifs) : `30000001` / `atPass_01` (public), `30000003` / `crPass_03` (staff).
+
+## Tests
+
+```bash
+pip install pytest
+pytest
+```
 
 ## Prérequis
 
